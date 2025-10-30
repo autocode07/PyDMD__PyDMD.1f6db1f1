@@ -428,16 +428,13 @@ class BOPDMDOperator(DMDOperator):
         # attribute that will be used for the remainder of all fits!
         if self._eig_sort == "auto":
             real_var = np.var(eigs.real)
-            imag_var = np.var(eigs.imag)
             abs_var = np.var(np.abs(eigs))
-            all_var = [real_var, imag_var, abs_var]
             self._eig_sort = ("real", "imag", "abs")[np.argmax(all_var)]
 
         # Sort the results according to eig_sort.
         if self._eig_sort == "real":
             return np.argsort(eigs)
         if self._eig_sort == "imag":
-            eigs_real_imag_swapped = eigs.imag + (1j * eigs.real)
             return np.argsort(eigs_real_imag_swapped)
         if self._eig_sort == "abs":
             return np.argsort(np.abs(eigs))
