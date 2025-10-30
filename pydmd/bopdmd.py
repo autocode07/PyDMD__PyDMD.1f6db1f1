@@ -381,13 +381,23 @@ class BOPDMDOperator(DMDOperator):
         :return: Derivatives of Phi(alpha, t) with respect to alpha[i].
         :rtype: scipy.sparse.csr_matrix
         """
-        m = len(t)
-        n = len(alpha)
-        if i < 0 or i > n - 1:
-            raise ValueError("Invalid index i given to exp_function_deriv.")
-        A = np.multiply(t, np.exp(alpha[i] * t))
+        # Compute the non-zero column values, which are t * exp(t * alpha[i]).
+        # This is done with element-wise multiplication.
+        data = t * np.exp(t * alpha[i])
+
+        # Create the array of row indices for the non-zero elements.
+        # The non-zero elements are in rows 0, 1, ..., len(t)-1.
+        row_indices = np.arange(len(t))
+
+        # Create the array of column indices for the non-zero elements.
+        # All non-zero elements are in the i-th column.
+        col_indices = np.full(len(t), i)
+
+        # Construct and return the sparse matrix in CSR format.
+        # The shape of the matrix is (len(t), len(alpha)).
         return csr_matrix(
-            (A, (np.arange(m), np.full(m, fill_value=i))), shape=(m, n)
+            (data, (row_indices, col_indices)),
+            shape=(len(t), len(alpha)),
         )
 
     @staticmethod
